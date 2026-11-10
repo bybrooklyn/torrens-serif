@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__FAMILY__ Type Tester</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root {
+  /* Layout: one column. A control strip, one large live line, then fixed proof rows and a weight ladder. */
+  --paper: #faf8f4;
+  --ink: #403d3a;
+  --muted: #716961;
+  --rule: #d9d2c7;
+  --accent: #a0765a;
+  --field: #ffffff;
+  --display: "__FAMILY__", Georgia, "Times New Roman", serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --w: 400;
+  --style: normal;
+  --ss01: 0;
+  --ss02: 0;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1e1b19; --ink: #efe8dd; --muted: #a69c90; --rule: #3b3531; --accent: #d6a889; --field: #292522;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1e1b19; --ink: #efe8dd; --muted: #a69c90; --rule: #3b3531; --accent: #d6a889; --field: #292522;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--ui);
+}
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 64px) clamp(16px, 5vw, 64px) 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* Everything set in the typeface follows the controls */
+.set {
+  font-family: var(--display);
+  font-weight: var(--w);
+  font-style: var(--style);
+  font-feature-settings: "ss01" var(--ss01), "ss02" var(--ss02);
+  font-kerning: normal;
+  overflow-wrap: anywhere;
+}
+
+header { display: flex; flex-direction: column; gap: 6px; }
+h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; }
+.meta { margin: 0; color: var(--muted); font-size: 15px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .caption { font-size: 13px; color: var(--muted); }
+.field.text { flex: 1 1 320px; max-width: 640px; }
+.field.range { flex: 0 1 220px; }
+#t-text {
+  width: 100%;
+  padding: 11px 13px;
+  font: 17px/1.3 var(--ui);
+  color: var(--ink);
+  background: var(--field);
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; height: 24px; }
+output { font-variant-numeric: tabular-nums; color: var(--ink); }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.toggle { position: relative; }
+.toggle input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.toggle span {
+  display: block;
+  padding: 8px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--muted);
+  background: transparent;
+}
+.toggle input:checked + span { border-color: var(--ink); color: var(--paper); background: var(--ink); }
+:focus-visible, .toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.live { font-size: var(--size, clamp(44px, 8.6vw, 132px)); line-height: 1.12; margin: 0; min-height: 1.12em; }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 0; width: 100%; }
+
+.proofs { display: flex; flex-direction: column; gap: 26px; }
+.proof { display: flex; flex-direction: column; gap: 4px; }
+.label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; color: var(--accent); }
+.proof p { margin: 0; font-size: clamp(30px, 4.6vw, 68px); line-height: 1.18; }
+
+.ladder { display: flex; flex-direction: column; }
+.rung { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--rule); }
+.rung:last-child { border-bottom: 1px solid var(--rule); }
+.rung .name { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rung p { margin: 0; font-family: var(--display); font-style: var(--style); font-feature-settings: "ss01" var(--ss01), "ss02" var(--ss02); font-size: clamp(26px, 3.6vw, 50px); line-height: 1.2; overflow-wrap: anywhere; }
+
+.proof p.reading { max-width: 65ch; font-family: var(--display); font-style: var(--style); font-size: 20px; line-height: 1.55; margin: 0; }
+footer { color: var(--muted); font-size: 14px; max-width: 75ch; }
+footer a { color: inherit; }
+
+@media (max-width: 520px) {
+  .rung { grid-template-columns: 1fr; gap: 2px; }
+  .field.range { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>__FAMILY__</h1>
+    <p class="meta">Version __VERSION__ · weights 100 to 900 · upright and italic · type your own text below</p>
+  </header>
+
+  <form class="controls" id="controls" autocomplete="off">
+    <div class="field text">
+      <label for="t-text">Test wording</label>
+      <input id="t-text" type="text" value="bybrooklyn.dev" spellcheck="false">
+    </div>
+    <div class="field range">
+      <label for="t-weight">Weight <output id="o-weight" for="t-weight">400 Regular</output></label>
+      <input id="t-weight" type="range" min="100" max="900" step="1" value="400">
+    </div>
+    <div class="field range">
+      <label for="t-size">Size <output id="o-size" for="t-size"></output></label>
+      <input id="t-size" type="range" min="20" max="280" step="1" value="112">
+    </div>
+    <div class="field">
+      <span class="caption" id="l-style">Style and alternates</span>
+      <div class="toggles" role="group" aria-labelledby="l-style">
+        <label class="toggle"><input id="t-italic" type="checkbox"><span>Italic</span></label>
+        <label class="toggle"><input id="t-wonky" type="checkbox"><span>Wonky letters</span></label>
+        <label class="toggle"><input id="t-swash" type="checkbox"><span>Swash &amp;</span></label>
+      </div>
+    </div>
+  </form>
+
+  <p class="live set" id="live">bybrooklyn.dev</p>
+
+  <hr>
+
+  <section class="proofs" aria-label="Fixed proofs">
+    <div class="proof"><span class="label">Pangram</span><p class="set">The quick brown fox jumps over the lazy dog.</p></div>
+    <div class="proof"><span class="label">Capitals</span><p class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p></div>
+    <div class="proof"><span class="label">Lowercase</span><p class="set">abcdefghijklmnopqrstuvwxyz</p></div>
+    <div class="proof"><span class="label">Figures and punctuation</span><p class="set">0123456789 &amp; @ # % ? ! ( ) “ ” ‘ ’ — – . , ; :</p></div>
+    <div class="proof"><span class="label">Mixed case</span><p class="set">Hymns &amp; Orchards, Quick Lazy Frogs, Why Not Zebra?</p></div>
+  </section>
+
+  <section aria-label="Weights">
+    <div class="ladder" id="ladder"></div>
+  </section>
+
+  <section class="proof" aria-label="Reading size">
+    <span class="label">At 20 pixels</span>
+    <p class="reading" style="font-weight:var(--w)">Soft serifs, round terminals and a steady, low-contrast stroke. Capitals and lowercase share one stroke weight, so a heading in mixed case holds together, and every pair of letters is kerned. This cut is drawn for headings, so it runs a little tight for long paragraphs.</p>
+  </section>
+
+  <footer>Letterforms from <a href="https://github.com/undercasetype/Fraunces">Fraunces</a> by Undercase Type, modified and renamed under the SIL Open Font License 1.1. Softness __SOFT__, optical size __OPSZ__.</footer>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var text = $("t-text"), weight = $("t-weight"), size = $("t-size");
+  var italic = $("t-italic"), wonky = $("t-wonky"), swash = $("t-swash"), live = $("live");
+  var names = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
+  var ladderWeights = [100, 300, 400, 500, 600, 700, 900];
+
+  var ladder = $("ladder");
+  ladderWeights.forEach(function (w) {
+    var row = document.createElement("div"); row.className = "rung";
+    var name = document.createElement("span"); name.className = "name"; name.textContent = names[w] + " " + w;
+    var p = document.createElement("p"); p.style.fontWeight = w; p.dataset.sample = "1";
+    row.appendChild(name); row.appendChild(p); ladder.appendChild(row);
+  });
+
+  function sample() { return text.value.trim() ? text.value : "bybrooklyn.dev"; }
+  function render() {
+    var s = sample();
+    live.textContent = s;
+    ladder.querySelectorAll("[data-sample]").forEach(function (p) { p.textContent = s; });
+    root.style.setProperty("--w", weight.value);
+    root.style.setProperty("--style", italic.checked ? "italic" : "normal");
+    root.style.setProperty("--ss01", wonky.checked ? 1 : 0);
+    root.style.setProperty("--ss02", swash.checked ? 1 : 0);
+    $("o-weight").textContent = weight.value + (names[weight.value] ? " " + names[weight.value] : "");
+    $("o-size").textContent = size.value + " px";
+  }
+
+  // The size slider starts wherever the responsive default landed, and only takes over once moved.
+  size.value = Math.round(parseFloat(getComputedStyle(live).fontSize));
+  size.addEventListener("input", function () { root.style.setProperty("--size", size.value + "px"); render(); });
+
+  try { var saved = localStorage.getItem("tester-text"); if (saved) text.value = saved; } catch (e) {}
+  text.addEventListener("input", function () { try { localStorage.setItem("tester-text", text.value); } catch (e) {} render(); });
+  [weight, italic, wonky, swash].forEach(function (el) { el.addEventListener("input", render); });
+  $("controls").addEventListener("submit", function (e) { e.preventDefault(); });
+  render();
+})();
+</script>
+</body>
+</html>

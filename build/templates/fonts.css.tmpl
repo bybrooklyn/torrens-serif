@@ -1,0 +1,33 @@
+/* __FAMILY__ __VERSION__
+   Two variable files cover every weight from 100 to 900, upright and italic.
+   Keep the .woff2 files next to this stylesheet, or change the url() paths. */
+
+@font-face {
+  font-family: "__FAMILY__";
+  src: url("./__PS__-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "__FAMILY__";
+  src: url("./__PS__-Italic-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* A sensible starting point for titles. Any weight from 100 to 900 works. */
+.__SLUG__-heading {
+  font-family: "__FAMILY__", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.12;
+  font-kerning: normal;
+  text-wrap: balance;
+}
+
+/* Optional alternates */
+.__SLUG__-wonky { font-feature-settings: "ss01"; }           /* leaning h m n s */
+.__SLUG__-swash { font-feature-settings: "ss02"; }           /* swash ampersand */
+.__SLUG__-wonky.__SLUG__-swash { font-feature-settings: "ss01", "ss02"; }
