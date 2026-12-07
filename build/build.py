@@ -35,9 +35,11 @@ from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.varLib import instancer
 from fontTools.varLib.hvar import add_HVAR
 
+import additions
+
 # --------------------------------------------------------------------------- knobs
 FAMILY = "Torrens Serif"   # change this (or pass --family) and rebuild to rename everything
-VERSION = "1.000"
+VERSION = "1.001"
 MODIFIED_BY = "bybrooklyn"
 
 SOFT = 100                    # 0 = sharp serifs/terminals … 100 = fully rounded
@@ -53,6 +55,8 @@ F_STYLE = "straight"          # lowercase f: "straight" = upright stem into a co
 J_LOWER_STYLE = "straight"    # lowercase j: "straight" = stem runs straight down into the hook
                               #              "original" = Fraunces' j, with the same kink as its capital J
 BUILD_ITALIC = True
+ADDITIONS = True              # superiors 5-9, fractions, frac/sups/tnum…, arrows, and kerning for the redrawn
+                              # J, j and f (see build/additions.py). False builds the plain recipe above.
 
 WEIGHTS = [("Thin", 100), ("Light", 300), ("Regular", 400), ("Medium", 500),
            ("SemiBold", 600), ("Bold", 700), ("Black", 900)]
@@ -551,8 +555,11 @@ def build_variable(italic: bool, family: str) -> TTFont:
         font, {"SOFT": SOFT, "opsz": OPSZ, "WONK": 1, "wght": (100, DEFAULT_WEIGHT, 900)})
     font["name"].names = []
     rewire_alternates(font, pairs)
+    before = additions.snapshot(font) if ADDITIONS and not italic else None
     if not italic:
         apply_glyph_edits(font)                             # the italic's J, j and f are conventional already
+    if ADDITIONS:
+        additions.apply(font, before, italic)
     rebuild_fvar_and_stat(font, italic, family)
     set_identity(font, "Regular", DEFAULT_WEIGHT, italic, family, is_vf=True)
     # Variable outlines keep overlapping strokes; this flag tells macOS/iOS to fill them as one shape.
